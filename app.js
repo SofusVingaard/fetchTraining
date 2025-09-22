@@ -1,31 +1,64 @@
 window.addEventListener('DOMContentLoaded', initApp);
+let editingUserId = null;
+let usersList = [];
 
 
 async function initApp(){
-    // fetchUsers();
- 
+   
     const getUsers = await fetchUsers();
+    usersList = getUsers; // Store users locally
 
-    renderUsers(getUsers);
+    renderUsers(usersList);
     console.log(getUsers);
 
     document.querySelector("#userForm").addEventListener("submit", createUser);
+}
 
-    
-    
+function clearUsersTable() {
+  const tbody = document.querySelector("#usersTable tbody");
+  tbody.innerHTML = "";
 }
 
 
 async function createUser(e){
-    e.preventDefault();
-  
-    const form = e.target;
-    const user = {
-      name: form.name.value,
-      email: form.email.value
-    };
-  
-    console.log("Creating user:", user);
+  e.preventDefault();
+
+  const form = e.target;
+  const user = {
+    name: form.name.value,
+    email: form.email.value
+  };
+
+  if (editingUserId) {
+    // Edit mode: PUT request
+    const resp = await fetch(`https://jsonplaceholder.typicode.com/users/${editingUserId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(user)
+    });
+
+    if (!resp.ok) {
+      console.error("Error updating user 💀");
+      return;
+    }
+
+    const data = await resp.json();
+    console.log("User updated:", data);
+
+    const idx = usersList.findIndex(u => u.id === editingUserId);
+    if (idx !== -1) {
+      usersList[idx] = { ...usersList[idx], ...data };
+    }
+
+    clearUsersTable();
+    renderUsers(usersList);
+
+    form.reset();
+    editingUserId = null;
+    return data;
+  } else {
   
     const resp = await fetch("https://jsonplaceholder.typicode.com/users", {
       method: "POST",
@@ -34,21 +67,20 @@ async function createUser(e){
       },
       body: JSON.stringify(user)
     });
-  
+
     if (!resp.ok) {
       console.error("Error in creating user 💀");
       return;
     }
-  
+
     const data = await resp.json();
     console.log("User created:", data);
-  
-    // addUser(data);
+
     renderUser(data)
-    console.log(data);
     form.reset(); 
     return data;
   }
+}
 
   function addUser(user) {
     const tbody = document.querySelector("#usersTable tbody");
@@ -98,6 +130,7 @@ function renderUser(user){
   const tdEdit = document.createElement("td");
   const editBtn = document.createElement("button");
   editBtn.textContent = "Edit";
+  editBtn.addEventListener("click", () => editUser(user));
   editBtn.className = "edit-btn";
   editBtn.id = "editBtn"
   tdEdit.appendChild(editBtn);
@@ -126,6 +159,16 @@ function renderUser(user){
   tr.appendChild(tdDelete);
 
   tbody.appendChild(tr);
+}
+
+function editUser(user){
+  const name = document.querySelector("#name");
+  const email = document.querySelector("#email");
+
+  name.value=user.name;
+  email.value=user.email;
+
+  editingUserId=user.id;
 }
 
 
