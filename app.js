@@ -1,5 +1,6 @@
 window.addEventListener('DOMContentLoaded', initApp);
 
+
 async function initApp(){
     // fetchUsers();
  
@@ -9,11 +10,10 @@ async function initApp(){
     console.log(getUsers);
 
     document.querySelector("#userForm").addEventListener("submit", createUser);
-    console.log("test")
 
-
+    
+    
 }
-
 
 
 async function createUser(e){
@@ -71,12 +71,12 @@ async function createUser(e){
   
 
 async function fetchUsers(){
-    const resp = await fetch("https://jsonplaceholder.typicode.com/users")
+  const resp = await fetch("https://jsonplaceholder.typicode.com/users")
 
-    if (!resp.ok){
-        console.log("Oopsie mistake was made!! :(");
-    }
-    return await resp.json();
+  if (!resp.ok){
+      console.log("Oopsie mistake was made!! :(");
+  }
+  return await resp.json();
     
 }
 
@@ -84,22 +84,48 @@ function renderUsers(users){
     users.forEach(u => renderUser(u));
   }
   
-  function renderUser(user){
-    const tbody = document.querySelector("#usersTable tbody");
-  
-    const tr = document.createElement("tr");
-  
-    const tdName = document.createElement("td");
-    tdName.textContent = user.name;
-  
-    const tdEmail = document.createElement("td");
-    tdEmail.textContent = user.email;
+function renderUser(user){
+  const tbody = document.querySelector("#usersTable tbody");
+
+  const tr = document.createElement("tr");
+
+  const tdName = document.createElement("td");
+  tdName.textContent = user.name;
+
+  const tdEmail = document.createElement("td");
+  tdEmail.textContent = user.email;
+
+  const tdEdit = document.createElement("td");
+  const editBtn = document.createElement("button");
+  editBtn.textContent = "Edit";
+  editBtn.className = "edit-btn";
+  editBtn.id = "editBtn"
+  tdEdit.appendChild(editBtn);
 
 
-    tr.appendChild(tdName);
-    tr.appendChild(tdEmail);
   
-    tbody.appendChild(tr);
-  }
+  const tdDelete = document.createElement("td");
+  const deleteBtn = document.createElement("button");
+  deleteBtn.textContent = "Delete";
+  deleteBtn.addEventListener("click", async () => {
+    await fetch(`https://jsonplaceholder.typicode.com/users/${user.id}`, {
+    method: "DELETE"
+  });
+  console.log("Removing user with id: "+user.id);
+  tr.remove();
+  });
+  deleteBtn.className = "delete-btn";
+  deleteBtn.id = "deleteBtn"
+  tdDelete.appendChild(deleteBtn);
+
+
+
+  tr.appendChild(tdName);
+  tr.appendChild(tdEmail);
+  tr.appendChild(tdEdit);
+  tr.appendChild(tdDelete);
+
+  tbody.appendChild(tr);
+}
 
 
