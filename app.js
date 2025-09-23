@@ -6,7 +6,7 @@ let usersList = [];
 async function initApp(){
    
     const getUsers = await fetchUsers();
-    usersList = getUsers; // Store users locally
+    usersList = getUsers; 
 
     renderUsers(usersList);
     console.log(getUsers);
@@ -30,7 +30,6 @@ async function createUser(e){
   };
 
   if (editingUserId) {
-    // Edit mode: PUT request
     const resp = await fetch(`https://jsonplaceholder.typicode.com/users/${editingUserId}`, {
       method: "PUT",
       headers: {
